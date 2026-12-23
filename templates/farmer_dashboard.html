@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Dashboard - AgriCycle</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f8e9;
+        }
+
+        header {
+            background: linear-gradient(120deg, #238636, #62a83b);
+            color: white;
+            padding: 25px;
+        }
+
+        main { padding: 25px; }
+
+        .stats, .cards {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .stat-card, .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 220px;
+            box-shadow: 0 3px 12px #0002;
+        }
+
+        .stat-card h2 {
+            font-size: 32px;
+            color: #238636;
+        }
+
+        .card h3 { color: #238636; }
+
+        a {
+            display: inline-block;
+            background: #238636;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        a:hover { background: #176b29; }
+
+        .add-button { background: #ed9b18; }
+        .add-button:hover { background: #cc7d08; }
+
+        .orders { background: #fff4d6; }
+        .orders a { background: #ed9b18; }
+        .orders a:hover { background: #cc7d08; }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AgriCycle - Farmer Dashboard</h1>
+    <p>Manage your agricultural waste products</p>
+</header>
+
+<main>
+
+    <h2>Welcome, Farmer!</h2>
+    <p>Here is your product summary.</p>
+
+    <div class="stats">
+        <div class="stat-card">
+            <h3>Total Products</h3>
+            <h2>{{ total_products }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Available Products</h3>
+            <h2>{{ available_products }}</h2>
+        </div>
+    </div>
+
+    <h2>Quick Actions</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>My Products</h3>
+            <p>View your waste listings.</p>
+            <a href="/my-products">View Products</a>
+        </div>
+
+        <div class="card">
+            <h3>Add Product</h3>
+            <p>Sell your agricultural waste.</p>
+            <a href="/add-product" class="add-button">Add Product</a>
+        </div>
+
+        <div class="card orders">
+            <h3>Orders</h3>
+            <p>View company orders.</p>
+            <a href="{{ url_for('farmer_orders') }}">View Orders</a>
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - AgriCycle</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f8e9;
+            color: #263238;
+        }
+
+        header {
+            background: linear-gradient(135deg, #218838, #75b843);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .order-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 22px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px #0001;
+            border-left: 5px solid #218838;
+        }
+
+        .order-card h3 {
+            color: #218838;
+            margin-top: 0;
+        }
+
+        .details { line-height: 1.8; }
+
+        .contact-box {
+            background: #f1f8e9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 18px;
+        }
+
+        .contact-box h4 {
+            color: #218838;
+            margin-top: 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: #fff3cd;
+            color: #856404;
+            font-weight: bold;
+        }
+
+        .accepted {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .message-btn {
+            display: inline-block;
+            background: #ff9800;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            border-radius: 7px;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .message-btn:hover {
+            background: #e68900;
+        }
+
+        .back {
+            display: inline-block;
+            background: #218838;
+            color: white;
+            padding: 12px 22px;
+            text-decoration: none;
+            border-radius: 7px;
+            margin-top: 20px;
+        }
+
+        .back:hover { background: #176b2c; }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 12px;
+        }
+
+        @media(max-width: 600px) {
+            .container { padding: 12px; }
+            .order-card { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AgriCycle - My Orders</h1>
+    <p>Track your agricultural waste orders</p>
+</header>
+
+<div class="container">
+
+    <h2>My Orders</h2>
+
+    {% if orders %}
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <h3>{{ order.get('product_name', 'Product') }}</h3>
+
+            <div class="details">
+                <p><strong>Farmer Name:</strong>
+                    {{ order.get('farmer_name', 'N/A') }}</p>
+
+                <p><strong>Quantity:</strong>
+                    {{ order.get('quantity', 0) }} kg</p>
+
+                <p><strong>Price per kg:</strong>
+                    ₹{{ order.get('price_per_kg', 0) }}</p>
+
+                <p><strong>Total Price:</strong>
+                    ₹{{ order.get('total_price', 0) }}</p>
+
+                <p><strong>Order ID:</strong>
+                    {{ order.id }}</p>
+            </div>
+
+            <div class="contact-box">
+                <h4>Farmer Contact Details</h4>
+
+                <p><strong>Phone:</strong>
+                    {{ order.get('farmer_phone', 'Not available') }}</p>
+
+                <p><strong>Email:</strong>
+                    {{ order.get('farmer_email', 'Not available') }}</p>
+            </div>
+
+            {% set status = order.get('status', 'pending') %}
+
+            <p>
+                <strong>Order Status:</strong>
+                <span class="status {{ status }}">
+                    {{ status|capitalize }}
+                </span>
+            </p>
+
+            {% if order.get('farmer_id') %}
+                <a class="message-btn"
+                   href="{{ url_for('messages', receiver_id=order.get('farmer_id')) }}">
+                    Message Farmer
+                </a>
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No Orders Yet</h3>
+            <p>Your placed orders will appear here.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('company_dashboard') }}" class="back">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

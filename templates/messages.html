@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Messages - AgriCycle</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f7ed;
+        }
+
+        header {
+            background: #198754;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px #00000015;
+        }
+
+        h2 {
+            color: #198754;
+        }
+
+        .receiver {
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: #e7f5e9;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 12px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .my-message {
+            background: #fff3cd;
+            margin-left: 40px;
+        }
+
+        .other-message {
+            margin-right: 40px;
+        }
+
+        .sender {
+            font-weight: bold;
+            color: #198754;
+        }
+
+        .time {
+            font-size: 11px;
+            color: #777;
+            margin-top: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            resize: vertical;
+            font-family: Arial, sans-serif;
+        }
+
+        button {
+            background: #198754;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #146c43;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #198754;
+            text-decoration: none;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 15px;
+            }
+
+            .my-message {
+                margin-left: 15px;
+            }
+
+            .other-message {
+                margin-right: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AgriCycle Messages</h1>
+    <p>Farmer and Buyer Communication</p>
+</header>
+
+<div class="container">
+
+    <h2>Conversation</h2>
+
+    <div class="receiver">
+        <strong>Chat with:</strong>
+        {{ receiver.get('name', 'User') }}
+    </div>
+
+    {% for message in messages %}
+
+        <div class="message
+            {% if message.sender_id == session.get('user_id') %}
+                my-message
+            {% else %}
+                other-message
+            {% endif %}">
+
+            <div class="sender">
+                {{ message.get('sender_name', 'User') }}
+            </div>
+
+            <p>{{ message.get('text', '') }}</p>
+
+            <div class="time">
+                {{ message.get('created_at', '') }}
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+            No messages yet. Start your conversation!
+        </div>
+
+    {% endfor %}
+
+    <form method="POST"
+          action="{{ url_for('send_message', receiver_id=receiver_id) }}">
+
+        <textarea
+            name="message"
+            rows="4"
+            maxlength="2000"
+            placeholder="Type your message..."
+            required
+        ></textarea>
+
+        <button type="submit">Send Message</button>
+
+    </form>
+
+    <a href="javascript:history.back()" class="back">
+        ← Back
+    </a>
+
+</div>
+
+</body>
+</html>

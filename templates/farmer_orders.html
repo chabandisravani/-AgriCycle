@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Orders - AgriCycle</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f8e9;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(120deg, #238636, #70ad47);
+            color: white;
+            padding: 25px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .order-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+        }
+
+        .order-card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px #0002;
+            border-top: 5px solid #e69500;
+        }
+
+        .order-card h2 { color: #238636; }
+
+        .order-card p {
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #e69500;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: #fff3cd;
+            color: #856404;
+            font-weight: bold;
+        }
+
+        .accepted {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .empty, .message {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .actions form { flex: 1; }
+
+        button {
+            width: 100%;
+            border: none;
+            padding: 12px;
+            border-radius: 7px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .accept-btn { background: #238636; }
+        .reject-btn { background: #dc3545; }
+
+        .accept-btn:hover { background: #176b2a; }
+        .reject-btn:hover { background: #b52a37; }
+
+        .message-btn {
+            display: inline-block;
+            background: #ff9800;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .message-btn:hover { background: #e68900; }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            background: #238636;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        @media(max-width: 600px) {
+            main { padding: 20px 12px; }
+            .actions { flex-direction: column; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AgriCycle - Received Orders</h1>
+    <p>View and manage orders received from companies.</p>
+</header>
+
+<main>
+
+    <h2>My Received Orders</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if orders %}
+
+        <div class="order-grid">
+
+            {% for order in orders %}
+
+                <div class="order-card">
+
+                    <h2>{{ order.get('product_name', 'Product') }}</h2>
+
+                    <p><strong>Order ID:</strong>
+                        {{ order.get('id', 'N/A') }}</p>
+
+                    <p><strong>Buyer Name:</strong>
+                        {{ order.get('buyer_name', 'N/A') }}</p>
+
+                    <p><strong>Buyer Email:</strong>
+                        {{ order.get('buyer_email', 'N/A') }}</p>
+
+                    <p><strong>Quantity:</strong>
+                        {{ order.get('quantity', 0) }} kg</p>
+
+                    <p><strong>Price per kg:</strong>
+                        ₹{{ order.get('price_per_kg', 0) }}</p>
+
+                    <p class="total">
+                        Total: ₹{{ order.get('total_price', 0) }}
+                    </p>
+
+                    {% if order.get('buyer_id') %}
+                        <a href="{{ url_for('messages', receiver_id=order.get('buyer_id')) }}"
+                           class="message-btn">
+                            Message Buyer
+                        </a>
+                    {% endif %}
+
+                    {% set status = order.get('status', 'pending') %}
+
+                    <p>
+                        <strong>Order Status:</strong>
+
+                        <span class="status {% if status == 'accepted' %}accepted{% elif status == 'rejected' %}rejected{% endif %}">
+                            {{ status|title }}
+                        </span>
+                    </p>
+
+                    {% if status == 'pending' %}
+
+                        <div class="actions">
+
+                            <form action="{{ url_for('update_order_status', order_id=order.get('id')) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Accept this order?');">
+
+                                <input type="hidden" name="status" value="accepted">
+
+                                <button type="submit" class="accept-btn">
+                                    Accept Order
+                                </button>
+                            </form>
+
+                            <form action="{{ url_for('update_order_status', order_id=order.get('id')) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Reject this order?');">
+
+                                <input type="hidden" name="status" value="rejected">
+
+                                <button type="submit" class="reject-btn">
+                                    Reject Order
+                                </button>
+                            </form>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+            <h3>No Orders Yet!</h3>
+            <p>Company orders will appear here.</p>
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('farmer_dashboard') }}" class="back-btn">
+        Back to Dashboard
+    </a>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriCycle Login</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #d9f7be, #fff0bd);
+        }
+
+        .login-box {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 5px 25px #0002;
+        }
+
+        h1 { text-align: center; color: #238636; }
+        p { text-align: center; color: #666; }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 22px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        a { color: #238636; text-decoration: none; }
+
+        #message {
+            margin-top: 15px;
+            text-align: center;
+            color: #c62828;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <h1>AgriCycle</h1>
+    <p>Login to your account</p>
+
+    <form id="loginForm">
+
+        <label for="email">Email Address</label>
+        <input type="email" id="email"
+               placeholder="Enter your email" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password"
+               placeholder="Enter your password" required>
+
+        <button type="submit" id="loginButton">Login</button>
+
+    </form>
+
+    <p id="message" role="alert"></p>
+
+    <p>
+        New user?
+        <a href="/register">Create Account</a>
+    </p>
+
+    <p><a href="/">Back to Home</a></p>
+
+</div>
+
+<script type="module">
+
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+    getAuth,
+    signInWithEmailAndPassword
+} from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+
+const firebaseConfig = {
+    apiKey: "AIzaSyC26I1gHOuFRK6Mg0PHj3_RhbXABXNiG4Y",
+    authDomain: "agricycle-b16dc.firebaseapp.com",
+    projectId: "agricycle-b16dc",
+    storageBucket: "agricycle-b16dc.firebasestorage.app",
+    messagingSenderId: "339181444147",
+    appId: "1:339181444147:web:3df1a778c72207582d9746",
+    measurementId: "G-25G0LX095D"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const button = document.getElementById("loginButton");
+
+form.addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    button.disabled = true;
+    button.textContent = "Logging in...";
+    message.textContent = "";
+
+    try {
+
+        // Firebase Authentication
+        const result = await signInWithEmailAndPassword(
+            auth,
+            email,
+            password
+        );
+
+        // Get Firebase ID token
+        const idToken = await result.user.getIdToken();
+
+        // Send token to Flask
+        const response = await fetch("/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                idToken: idToken
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Login failed.");
+        }
+
+        window.location.href = data.redirect;
+
+    } catch (error) {
+
+        console.error("Login error:", error);
+
+        message.textContent = error.message;
+
+        button.disabled = false;
+        button.textContent = "Login";
+    }
+
+});
+
+</script>
+
+</body>
+</html>

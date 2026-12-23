@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Dashboard - AgriCycle</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #fff8e1;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(120deg, #e69500, #f5b400);
+            color: white;
+            padding: 25px 40px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        header p {
+            margin: 0;
+        }
+
+        main {
+            padding: 35px;
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h2 {
+            color: #238636;
+            font-size: 28px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #0002;
+            border-top: 5px solid #238636;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px #0003;
+        }
+
+        .card h3 {
+            color: #238636;
+            font-size: 20px;
+        }
+
+        .card p {
+            line-height: 1.6;
+            color: #666;
+            min-height: 50px;
+        }
+
+        .card a {
+            display: inline-block;
+            background: #238636;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .card a:hover {
+            background: #176b29;
+        }
+
+        .coming-soon {
+            background: #e69500 !important;
+        }
+
+        .coming-soon:hover {
+            background: #c77e00 !important;
+        }
+
+        .back-home {
+            display: inline-block;
+            margin-top: 30px;
+            color: #238636;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #238636;
+            color: white;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 20px;
+            }
+
+            header {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🏭 AgriCycle - Company Dashboard</h1>
+    <p>Find agricultural waste raw materials for your business.</p>
+</header>
+
+<main>
+
+    <div class="welcome">
+        <h2>Welcome, Company!</h2>
+        <p>Explore agricultural materials and connect with farmers.</p>
+    </div>
+
+    <div class="card">
+        <h3>🔍 Browse Products</h3>
+        <p>Explore agricultural waste materials available from farmers.</p>
+
+        <a href="{{ url_for('browse_products') }}"
+           class="dashboard-btn">
+            Browse Products
+        </a>
+    </div>
+
+    <div class="card">
+        <h3>🛒 My Orders</h3>
+        <p>View and manage your purchase orders.</p>
+
+        <a href="{{ url_for('company_orders') }}"
+           class="dashboard-btn">
+            My Orders
+        </a>
+    </div>
+
+    <div class="card">
+        <h3>💬 Messages</h3>
+        <p>Communicate with farmers about your orders.</p>
+
+        <a href="{{ url_for('company_orders') }}"
+           class="dashboard-btn">
+            Message Farmers
+        </a>
+    </div>
+
+    <a href="/" class="back-home">← Back to Home</a>
+
+</main>
+
+<footer>
+    © 2026 AgriCycle | Waste to Wealth
+</footer>
+
+</body>
+</html>

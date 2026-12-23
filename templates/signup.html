@@ -1,0 +1,185 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriCycle - Registration</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #d9f7be, #fff0bd);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            width: 100%;
+            max-width: 460px;
+            border-radius: 18px;
+            box-shadow: 0 5px 25px #0002;
+        }
+
+        h1 {
+            text-align: center;
+            color: #238636;
+        }
+
+        p { text-align: center; color: #666; }
+
+        label {
+            display: block;
+            margin: 13px 0 6px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 22px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>🌱 AgriCycle</h1>
+    <p>Create your marketplace account</p>
+
+    <form id="registerForm">
+
+        <label>Full Name</label>
+        <input type="text" id="name" required maxlength="100">
+
+        <label>Email</label>
+        <input type="email" id="email" required>
+
+        <label>Password</label>
+        <input type="password" id="password"
+               minlength="8" required>
+
+        <label>Account Type</label>
+        <select id="role" required>
+            <option value="">Select account type</option>
+            <option value="farmer">Farmer</option>
+            <option value="company">Company / Buyer</option>
+        </select>
+
+        <label>Mobile Number</label>
+        <input type="tel" id="phone" required>
+
+        <label>Location</label>
+        <input type="text" id="location"
+               placeholder="Kakinada" required>
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <p id="message"></p>
+    <p><a href="/">Back to Home</a></p>
+
+</div>
+
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import { getAuth, createUserWithEmailAndPassword,
+updateProfile } from
+"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import { getFirestore, doc, setDoc }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+// Replace with your Firebase Web App configuration.
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyC26I1gHOuFRK6Mg0PHj3_RhbXABXNiG4Y",
+  authDomain: "agricycle-b16dc.firebaseapp.com",
+  projectId: "agricycle-b16dc",
+  storageBucket: "agricycle-b16dc.firebasestorage.app",
+  messagingSenderId: "339181444147",
+  appId: "1:339181444147:web:3df1a778c72207582d9746",
+  measurementId: "G-25G0LX095D"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const role = document.getElementById("role").value;
+    const phone = document.getElementById("phone").value.trim();
+    const location = document.getElementById("location").value.trim();
+
+    try {
+        message.style.color = "green";
+        message.textContent = "Creating account...";
+
+        const result = await createUserWithEmailAndPassword(
+            auth, email, password
+        );
+
+        await updateProfile(result.user, {
+            displayName: name
+        });
+
+        await setDoc(doc(db, "users", result.user.uid), {
+            name: name,
+            email: email,
+            role: role,
+            phone: phone,
+            location: location,
+            createdAt: new Date().toISOString()
+        });
+
+        message.textContent = "Registration successful!";
+        form.reset();
+
+    } catch (error) {
+        console.error(error);
+        message.style.color = "red";
+        message.textContent = error.message;
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product - AgriCycle</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9, #fffde7);
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 20px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px #0002;
+        }
+
+        h1 {
+            color: #238636;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            font-weight: bold;
+            color: #315b35;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #238636;
+            box-shadow: 0 0 5px #23863633;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #176b29;
+        }
+
+        .message {
+            padding: 12px;
+            background: #e8f5e9;
+            color: #238636;
+            border-radius: 7px;
+            text-align: center;
+        }
+
+        .back {
+            text-align: center;
+            margin-top: 22px;
+        }
+
+        a {
+            color: #238636;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .info {
+            background: #fff8e1;
+            color: #795548;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🌾 Add Agricultural Waste</h1>
+
+    <p class="subtitle">
+        Turn agricultural waste into valuable products!
+    </p>
+
+    {% if message %}
+        <p class="message">{{ message }}</p>
+    {% endif %}
+
+    {% with messages = get_flashed_messages() %}
+        {% for msg in messages %}
+            <p class="message">{{ msg }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <form action="{{ url_for('add_product') }}" method="POST">
+
+        <label>Product Name</label>
+        <input
+            type="text"
+            name="product_name"
+            placeholder="Example: Rice Husk"
+            required
+        >
+
+        <label>Waste Category</label>
+        <select name="category" required>
+            <option value="">Select Category</option>
+            <option value="Crop Residue">Crop Residue</option>
+            <option value="Fruit Waste">Fruit Waste</option>
+            <option value="Vegetable Waste">Vegetable Waste</option>
+            <option value="Animal Waste">Animal Waste</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Quantity (kg)</label>
+        <input
+            type="number"
+            name="quantity"
+            min="1"
+            step="0.01"
+            placeholder="Enter quantity"
+            required
+        >
+
+        <label>Price per kg (₹)</label>
+        <input
+            type="number"
+            name="price"
+            min="0"
+            step="0.01"
+            placeholder="Enter price"
+            required
+        >
+
+        <label>Location</label>
+        <input
+            type="text"
+            name="location"
+            placeholder="Village, District"
+            required
+        >
+
+        <label>Product Description</label>
+        <textarea
+            name="description"
+            rows="4"
+            placeholder="Describe your agricultural waste"
+        ></textarea>
+
+        <div class="info">
+            🌱 No image required. Enter your product details and submit.
+        </div>
+
+        <button type="submit">
+            🌱 Add Product
+        </button>
+
+    </form>
+
+    <div class="back">
+        <a href="{{ url_for('farmer_dashboard') }}">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>

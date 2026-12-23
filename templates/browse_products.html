@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Products - AgriCycle</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f8e9;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(120deg, #238636, #70ad47);
+            color: white;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+        }
+
+        .product-card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px #0002;
+            border-top: 5px solid #e69500;
+        }
+
+        .product-card h2 {
+            color: #238636;
+            margin-top: 0;
+        }
+
+        .product-card p {
+            line-height: 1.6;
+        }
+
+        .price {
+            color: #e69500;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .order-form {
+            margin-top: 18px;
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+        }
+
+        .order-form label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        .order-form input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            margin-bottom: 12px;
+        }
+
+        .buy-btn {
+            width: 100%;
+            background: #e69500;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .buy-btn:hover {
+            background: #c77d00;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            background: #238636;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AgriCycle - Browse Products</h1>
+    <p>Explore agricultural waste materials available from farmers.</p>
+</header>
+
+<main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+        <div style="
+            padding: 14px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: {% if category == 'success' %}#d4edda{% else %}#f8d7da{% endif %};
+            color: {% if category == 'success' %}#155724{% else %}#721c24{% endif %};
+        ">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endwith %}
+
+    <h2>Available Agricultural Products</h2>
+
+    {% if products %}
+
+    <div class="product-grid">
+
+        {% for product in products %}
+
+        <div class="product-card">
+
+            <h2>{{ product.product_name }}</h2>
+
+            <p>
+                <strong>Category:</strong>
+                {{ product.category }}
+            </p>
+
+            <p>
+                <strong>Available Quantity:</strong>
+                {{ product.quantity }} kg
+            </p>
+
+            <p class="price">
+                ₹{{ product.price }} / kg
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                {{ product.location }}
+            </p>
+
+            <p>
+                <strong>Description:</strong>
+                {{ product.description }}
+            </p>
+
+            <form class="order-form" action="/place-order" method="POST">
+
+                <input type="hidden"
+                       name="product_id"
+                       value="{{ product.id }}">
+
+                <label>Order Quantity (kg)</label>
+
+                <input
+                    type="number"
+                    name="quantity"
+                    min="1"
+                    max="{{ product.quantity }}"
+                    step="any"
+                    placeholder="Enter quantity"
+                    required
+                >
+
+                <button type="submit" class="buy-btn">
+                    Buy Now
+                </button>
+
+            </form>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty">
+        <h3>No Products Available Yet!</h3>
+        <p>Farmers have not added any products yet.</p>
+    </div>
+
+    {% endif %}
+
+    <a href="/company-dashboard" class="back-btn">
+        Back to Dashboard
+    </a>
+
+</main>
+
+</body>
+</html>
